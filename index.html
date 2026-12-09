@@ -229,8 +229,10 @@ function render(){
 }
 const tag=s=>s===ST_IN?'<span class="tag t-in">מאופסן</span>':s===ST_OUT?'<span class="tag t-out">הוצא</span>':'<span class="tag t-on">על הלוחם</span>';
 function summary(){
-  const r=regRows();const i=r.filter(x=>x.r[5]===ST_IN).length,o=r.filter(x=>x.r[5]===ST_OUT).length;
-  return `<div class="sum"><div><b>${i}</b><span class="mu">מאופסנים</span></div><div><b>${o}</b><span class="mu">הוצאו</span></div><div><b>${r.length}</b><span class="mu">רשומים</span></div></div>`;
+  const r=regRows();const sight=x=>/כוונת/.test(x.r[1]||'');
+  const blk=(t,l)=>{const i=l.filter(x=>x.r[5]===ST_IN).length,o=l.filter(x=>x.r[5]===ST_OUT).length,n=l.length-i-o;
+    return `<h2>${t} <span class="mu">· סה"כ ${l.length} בטבלה</span></h2><div class="sum"><div><b>${i}</b><span class="mu">מאופסנים</span></div><div><b>${o}</b><span class="mu">הוצאו</span></div><div><b>${n}</b><span class="mu">על הלוחם</span></div></div>`};
+  return blk('נשקים',r.filter(x=>!sight(x)))+blk('כוונות',r.filter(sight));
 }
 function chips(){const p=plList();return `<div class="chips"><button class="chip ${PL===''?'on':''}" data-pl="">הכל</button>${p.map(x=>`<button class="chip ${PL===x?'on':''}" data-pl="${esc(x)}">${/^\d+$/.test(x)?'מחלקה '+esc(x):esc(x)}</button>`).join('')}</div>`}
 
