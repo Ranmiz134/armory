@@ -82,9 +82,9 @@ const KEY='armory';
 const DEMO=/[?&]demo=1/.test(location.search);
 const ST_IN='מאופסן',ST_OUT='הוצא';
 let SHEET_ID=localStorage.getItem(KEY+'.sheet')||DEFAULT_SHEET;
-const TABS={reg:'נשקים',qty:'כמותי',sol:'חיילים',log:'יומן'};
-let D={reg:[],qty:[],sol:[],log:[]};
-try{const c=JSON.parse(localStorage.getItem(KEY+'.cache')||'null');if(c&&c.sheet===SHEET_ID)D=c.d}catch(e){}
+const TABS={reg:'נשקים',cam:'מעקב צלם',qty:'כמותי',sol:'חיילים',log:'יומן'};
+let D={reg:[],cam:[],qty:[],sol:[],log:[]};
+try{const c=JSON.parse(localStorage.getItem(KEY+'.cache')||'null');if(c&&c.sheet===SHEET_ID)D=Object.assign(D,c.d)}catch(e){}
 let TAB='home',MODE=null,Q='',PL='',SEL=new Set(),FSTAT='',ME='',NOTE='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -125,9 +125,9 @@ async function api(path,opt){
 const errTxt=m=>m==='noauth'?'':/403|permission/i.test(m)?'אין הרשאה לגיליון. הגיליון צריך להיות משותף עם המייל שנכנסת איתו.':/404|not found/i.test(m)?'הגיליון לא נמצא.':String(m).slice(0,90);
 
 /* ---------- data ---------- */
-const RNG={reg:"'נשקים'!A1:I3000",qty:"'כמותי'!A1:E500",sol:"'חיילים'!A1:E1500",log:"'יומן'!A1:I20000"};
+const RNG={reg:"'נשקים'!A1:I3000",cam:"'מעקב צלם'!A1:H3000",qty:"'כמותי'!A1:E500",sol:"'חיילים'!A1:E1500",log:"'יומן'!A1:I20000"};
 const pad=(a,n)=>{a=(a||[]).slice(0,n);while(a.length<n)a.push('');return a.map(S)};
-const WID={reg:9,qty:5,sol:5,log:9};
+const WID={reg:9,cam:8,qty:5,sol:5,log:9};
 async function load(){
   if(DEMO){return}
   status('busy');
@@ -167,10 +167,10 @@ async function ensure(){ /* fresh load before a write */
 }
 /* ---------- helpers on data ---------- */
 const rows=k=>D[k].map((r,i)=>({r,i,row:i+1})).filter(x=>x.i>0&&x.r.some(c=>c!==''));
-const regRows=()=>rows('reg'), solRows=()=>rows('sol'), qtyRows=()=>rows('qty');
+const camRows=()=>rows('cam'),regRows=()=>rows('reg'), solRows=()=>rows('sol'), qtyRows=()=>rows('qty');
 const num=v=>{const n=parseInt(String(v).replace(/[^\d-]/g,''),10);return isNaN(n)?0:n};
 const norm=s=>S(s).toLowerCase().replace(/[׳'"״]/g,'');
-function plList(){const s=new Set();regRows().forEach(x=>x.r[4]&&s.add(x.r[4]));solRows().forEach(x=>x.r[1]&&s.add(x.r[1]));return [...s].sort((a,b)=>(+a||999)-(+b||999)||a.localeCompare(b,'he'))}
+function plList(){const s=new Set();regRows().forEach(x=>x.r[4]&&s.add(x.r[4]));camRows().forEach(x=>x.r[5]&&s.add(x.r[5]));solRows().forEach(x=>x.r[1]&&s.add(x.r[1]));return [...s].sort((a,b)=>(+a||999)-(+b||999)||a.localeCompare(b,'he'))}
 function matches(q,...f){q=norm(q);if(!q)return true;return q.split(/\s+/).every(w=>f.some(x=>norm(x).includes(w)))}
 function logOp(action,item,serial,qty,soldier,pl,note){return {add:[TABS.log,[now(),action,item,serial,qty,soldier,pl,note,ME||'']]}}
 
@@ -199,6 +199,25 @@ async function doWeapons(action,keys,note){
   if(!DEMO&&ops.length)await load();
   return {done:done.length,skip};
 }
+async function doCams(action,keys,note){
+  await ensure();
+  const ops=[],done=[],skip=[];const stamp=now();
+  for(const k of keys){
+    const cur=camRows().find(x=>x.r[1]===k.serial);
+    const label=action===ST_OUT?'הוצאה':'אפסון';
+    if(!cur){skip.push((k.type||'אמצעי')+' '+k.serial+' לא נמצא');continue}
+    const nm=cur.r[4]||cur.r[1];
+    if(cur.r[2]===action){skip.push(nm+' כבר '+(action===ST_OUT?'הוצא':'מאופסן'));continue}
+    if(action===ST_OUT&&cur.r[2]!==ST_IN){skip.push(nm+' לא מאופסן');continue}
+    ops.push({set:[`'${TABS.cam}'!C${cur.row}:D${cur.row}`,[[action,note||cur.r[3]]]]});
+    ops.push({set:[`'${TABS.cam}'!G${cur.row}:H${cur.row}`,[[stamp,ME||'']]]});
+    ops.push(logOp(label,cur.r[0],cur.r[1],1,cur.r[4],cur.r[5],note));
+    done.push(k.serial);
+  }
+  if(ops.length)await commit(ops);
+  if(!DEMO&&ops.length)await load();
+  return {done:done.length,skip};
+}
 async function doQty(action,name,n,who,note){
   await ensure();
   const it=qtyRows().find(x=>x.r[1]===name);
@@ -216,12 +235,12 @@ async function doQty(action,name,n,who,note){
 
 /* ---------- UI ---------- */
 function setTab(t){TAB=t;MODE=null;Q='';PL='';SEL.clear();FSTAT='';NOTE='';render();window.scrollTo(0,0)}
-const TABDEF=[['home','🛡️','פעולה'],['reg','🔫','נשקים'],['qty','📦','ארמו"ן וציוד'],['sol','👥','חיילים'],['log','📋','יומן']];
+const TABDEF=[['home','🛡️','פעולה'],['reg','🔫','נשקים'],['cam','🔭','צלם'],['qty','📦','ארמו"ן וציוד'],['sol','👥','חיילים'],['log','📋','יומן']];
 function render(){
   $('#nav').innerHTML=TABDEF.map(([k,i,t])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><b>${i}</b>${t}</button>`).join('');
   const a=$('#app');
   if(!DEMO&&!hasTok()&&!D.reg.length&&!D.sol.length){a.innerHTML=`<div class="login"><div style="font-size:54px">🛡️</div><h2 style="font-size:20px;color:var(--tx)">ניהול נשקים וארמו"ן</h2><p>התחבר עם חשבון Google שיש לו גישה לגיליון.</p><button class="btn" id="go">התחברות</button></div>`;return}
-  const v={home:vHome,reg:vReg,qty:vQty,sol:vSol,log:vLog}[TAB]();
+  const v={home:vHome,reg:vReg,cam:vCam,qty:vQty,sol:vSol,log:vLog}[TAB]();
   const keep=document.activeElement&&document.activeElement.id==='q'?[document.activeElement.selectionStart]:null;
   a.innerHTML=v;
   if(keep){const q=$('#q');if(q){q.focus();try{q.setSelectionRange(keep[0],keep[0])}catch(e){}}}
@@ -229,11 +248,12 @@ function render(){
 }
 const tag=s=>s===ST_IN?'<span class="tag t-in">מאופסן</span>':s===ST_OUT?'<span class="tag t-out">הוצא</span>':'<span class="tag t-on">על הלוחם</span>';
 function summary(){
-  const r=regRows();const sight=x=>/כוונת/.test(x.r[1]||'');
-  const blk=(t,l)=>{const i=l.filter(x=>x.r[5]===ST_IN).length,o=l.filter(x=>x.r[5]===ST_OUT).length,n=l.length-i-o;
+  const w=regRows().map(x=>x.r[5]),c=camRows().map(x=>x.r[2]);
+  const blk=(t,l)=>{const i=l.filter(s=>s===ST_IN).length,o=l.filter(s=>s===ST_OUT).length,n=l.length-i-o;
     return `<h2>${t} <span class="mu">· סה"כ ${l.length} בטבלה</span></h2><div class="sum"><div><b>${i}</b><span class="mu">מאופסנים</span></div><div><b>${o}</b><span class="mu">הוצאו</span></div><div><b>${n}</b><span class="mu">על הלוחם</span></div></div>`};
-  return blk('נשקים',r.filter(x=>!sight(x)))+blk('כוונות',r.filter(sight));
+  return blk('נשקים',w)+blk('צלם (כוונות ואמצעים)',c);
 }
+const ctag=s=>s===ST_IN?tag(s):s===ST_OUT?tag(s):(!s||s==='על הלוחם')?tag(''):`<span class="tag t-un">${esc(s)}</span>`;
 function chips(){const p=plList();return `<div class="chips"><button class="chip ${PL===''?'on':''}" data-pl="">הכל</button>${p.map(x=>`<button class="chip ${PL===x?'on':''}" data-pl="${esc(x)}">${/^\d+$/.test(x)?'מחלקה '+esc(x):esc(x)}</button>`).join('')}</div>`}
 
 function vHome(){
@@ -243,11 +263,12 @@ function vHome(){
   const out=MODE==='out';
   let list=[];
   if(out){
-    list=regRows().filter(x=>x.r[5]===ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[1]}));
+    list=regRows().filter(x=>x.r[5]===ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[1]})).concat(camRows().filter(x=>x.r[2]===ST_IN).map(x=>({serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[0]})));
   }else{
     const reg=regRows();
     list=reg.filter(x=>x.r[5]!==ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[5]===ST_OUT?'הוצא':'על הלוחם'}));
-    const have=new Set(reg.map(x=>x.r[0]));
+    list=list.concat(camRows().filter(x=>x.r[2]!==ST_IN).map(x=>({serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[2]===ST_OUT?'הוצא':'על הלוחם'})));
+    const have=new Set(reg.map(x=>x.r[0]).concat(camRows().map(x=>x.r[1])));
     solRows().filter(x=>x.r[2]&&!have.has(x.r[2])).forEach(x=>list.push({serial:x.r[2],name:x.r[0],platoon:x.r[1],type:x.r[4],sub:'מהרשימה'}));
   }
   list=list.filter(x=>(!PL||x.platoon===PL)&&matches(Q,x.name,x.serial,x.type,x.platoon));
@@ -266,6 +287,48 @@ function vReg(){
   ${l.map(x=>`<div class="card item row" data-edw="${x.row}"><div class="grow"><b>${esc(x.r[3]||'ללא שם')}</b><div class="mu">${esc(x.r[0])}${x.r[1]?' · '+esc(x.r[1]):''}${x.r[2]?' · כנה '+esc(x.r[2]):''}${x.r[4]?' · מחלקה '+esc(x.r[4]):''}</div>${x.r[6]?`<div class="mu">${esc(x.r[6])}</div>`:''}</div>${tag(x.r[5])}</div>`).join('')||'<div class="empty">אין נשקים</div>'}
   <button class="btn sec" data-addw="1">+ הוספת נשק</button>
   <button class="btn sec" id="cpreg" style="margin-top:8px">העתק רשימת מאופסנים</button>`;
+}
+function vCam(){
+  let l=camRows().filter(x=>(!PL||x.r[5]===PL)&&(!FSTAT||x.r[2]===FSTAT)&&matches(Q,x.r[0],x.r[1],x.r[2],x.r[3],x.r[4],x.r[5]));
+  return summary()+`<input class="search" id="q" placeholder="חיפוש בצלם" value="${esc(Q)}" autocomplete="off">
+  <div class="chips"><button class="chip ${FSTAT===''?'on':''}" data-fs="">כל הסטטוסים</button><button class="chip ${FSTAT===ST_IN?'on':''}" data-fs="${ST_IN}">מאופסנים</button><button class="chip ${FSTAT===ST_OUT?'on':''}" data-fs="${ST_OUT}">הוצאו</button></div>${chips()}
+  <div class="mu" style="margin:0 2px 8px">${l.length} פריטים</div>
+  ${l.map(x=>`<div class="card item row" data-edc="${x.row}"><div class="grow"><b>${esc(x.r[0]||'ללא שם')}</b><div class="mu">${esc(x.r[1])}${x.r[4]?' · '+esc(x.r[4]):''}${x.r[5]?' · מחלקה '+esc(x.r[5]):''}</div>${x.r[3]?`<div class="mu">${esc(x.r[3])}</div>`:''}</div>${ctag(x.r[2])}</div>`).join('')||'<div class="empty">אין פריטים</div>'}
+  <button class="btn sec" data-addc="1" style="margin-top:8px">+ פריט צלם חדש</button>`;
+}
+function camForm(row){
+  const r=row?D.cam[row-1]:pad([],8);const loc=r[2]||'על הלוחם';
+  const opts=[ST_IN,ST_OUT,'על הלוחם'];if(!opts.includes(loc))opts.push(loc);
+  modal(`<h3>${row?'עריכת פריט צלם':'פריט צלם חדש'}</h3>
+  <label>האמצעי (כוונת טריג'יקון, אקילה, עכבר, משקפת ...)</label><input id="c0" value="${esc(r[0])}">
+  <label>מסת"ב</label><input id="c1" value="${esc(r[1])}" ${row?'readonly':''}>
+  <label>מיקום</label><select id="c2">${opts.map(o=>`<option ${o===loc?'selected':''}>${esc(o)}</option>`).join('')}</select>
+  <label>שם חייל</label><input id="c4" value="${esc(r[4])}" list="sl2"><datalist id="sl2">${solRows().map(x=>`<option value="${esc(x.r[0])}">`).join('')}</datalist>
+  <label>מחלקה</label><input id="c5" value="${esc(r[5])}" list="pl3"><datalist id="pl3">${plList().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+  <label>הערות</label><input id="c3" value="${esc(r[3])}">
+  <div style="height:12px"></div><button class="btn" id="svc" data-row="${row||''}">שמירה</button>
+  ${row?`<button class="btn sec" id="dlc" data-row="${row}" style="margin-top:8px">מחיקה מהרשימה</button>`:''}`);
+}
+async function saveCam(row){
+  const v=[0,1,2,3,4,5].map(i=>val('c'+i));
+  if(!v[1]){toast('חסר מסת"ב');return}
+  const b=$('#svc');b.disabled=true;
+  try{
+    await ensure();
+    const rowv=[v[0],v[1],v[2],v[3],v[4],v[5],now(),ME||''];
+    if(row){
+      const cur=D.cam[row-1];
+      if(!cur||cur[1]!==v[1])throw new Error('הרשומה השתנתה, רענן ונסה שוב');
+      const ops=[{set:[`'${TABS.cam}'!A${row}:H${row}`,[rowv]]}];
+      if(cur[2]!==v[2])ops.push(logOp('תיקון מיקום',v[0],v[1],1,v[4],v[5],'שונה ל'+v[2]));
+      await commit(ops);
+    }else{
+      if(camRows().some(x=>x.r[1]===v[1]))throw new Error('המסת"ב כבר קיים');
+      await commit([{add:[TABS.cam,rowv]},logOp('הוספת פריט צלם',v[0],v[1],1,v[4],v[5],v[2])]);
+    }
+    if(!DEMO)await load();
+    closeM();render();toast('נשמר');
+  }catch(e){b.disabled=false;toast(e.message==='popup_closed'?'ההתחברות בוטלה':String(e.message).slice(0,90))}
 }
 function vQty(){
   const l=qtyRows().filter(x=>matches(Q,x.r[1],x.r[0]));
@@ -373,7 +436,7 @@ function qtyAddForm(){
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('button,[data-sel],[data-edw],[data-qi],[data-eds]');if(!t)return;
+  const t=e.target.closest('button,[data-sel],[data-edw],[data-edc],[data-qi],[data-eds]');if(!t)return;
   const d=t.dataset;
   if(t.id==='go'){try{status('busy');await signIn('');await sync()}catch(er){status('off');toast('ההתחברות נכשלה')}return}
   if(t.id==='rf'){if(!hasTok()&&!DEMO){try{await signIn('')}catch(er){return}}await sync();toast('עודכן');return}
@@ -388,12 +451,17 @@ document.addEventListener('click',async e=>{
   if(t.id==='gox'){
     const out=MODE==='out';NOTE=val('note');
     const reg=regRows();
-    const list=[...SEL].map(s=>{const r=reg.find(x=>x.r[0]===s);if(r)return {serial:s,name:r.r[3],platoon:r.r[4],type:r.r[1]};const so=solRows().find(x=>x.r[2]===s);return {serial:s,name:so?so.r[0]:'',platoon:so?so.r[1]:'',type:so?so.r[4]:''}});
-    if(out&&!confirm('להוציא '+list.length+' נשקים?'))return;
+    const cams=camRows();
+    const list=[...SEL].map(s=>{const r=reg.find(x=>x.r[0]===s);if(r)return {serial:s,name:r.r[3],platoon:r.r[4],type:r.r[1]};const c=cams.find(x=>x.r[1]===s);if(c)return {serial:s,name:c.r[4],platoon:c.r[5],type:c.r[0],kind:'c'};const so=solRows().find(x=>x.r[2]===s);return {serial:s,name:so?so.r[0]:'',platoon:so?so.r[1]:'',type:so?so.r[4]:''}});
+    if(out&&!confirm('להוציא '+list.length+' פריטים?'))return;
     t.disabled=true;
-    try{const res=await doWeapons(out?ST_OUT:ST_IN,list,NOTE);SEL.clear();NOTE='';render();toast((res.done?(out?'הוצאו ':'אופסנו ')+res.done:'לא בוצעה פעולה')+(res.skip.length?' · דולגו: '+res.skip.join(', '):''))}
+    try{const act=out?ST_OUT:ST_IN;const r1=await doWeapons(act,list.filter(x=>x.kind!=='c'),NOTE);const r2=await doCams(act,list.filter(x=>x.kind==='c'),NOTE);const res={done:r1.done+r2.done,skip:r1.skip.concat(r2.skip)};SEL.clear();NOTE='';render();toast((res.done?(out?'הוצאו ':'אופסנו ')+res.done:'לא בוצעה פעולה')+(res.skip.length?' · דולגו: '+res.skip.join(', '):''))}
     catch(er){t.disabled=false;toast(er.message==='popup_closed'?'ההתחברות בוטלה':String(er.message).slice(0,100))}
     return}
+  if(d.addc){camForm(0);return}
+  if(d.edc){camForm(+d.edc);return}
+  if(t.id==='svc'){saveCam(+d.row||0);return}
+  if(t.id==='dlc'){if(!confirm('למחוק מהרשימה?'))return;try{await ensure();const c=D.cam[d.row-1];await commit([{set:[`'${TABS.cam}'!A${d.row}:H${d.row}`,[['','','','','','','','']]]},logOp('מחיקת אמצעי',c[0],c[1],1,c[4],c[5],'')]);if(!DEMO)await load();closeM();render()}catch(er){toast(String(er.message).slice(0,90))}return}
   if(d.addw){weaponForm(0);return}
   if(d.edw){weaponForm(+d.edw);return}
   if(t.id==='svw'){saveWeapon(+d.row||0);return}
@@ -431,6 +499,7 @@ if(DEMO){
   const hdr=(k)=>pad(['x'],WID[k]);
   const T=(a)=>a.map(x=>pad(x,9));
   D.reg=T([['מסת"ב','סוג','כנה','חייל','מחלקה','סטטוס','הערות','עודכן ב','עודכן ע"י'],['47872021','תבור','4','מיכל לביא','חמ"ל','מאופסן'],['47886710','תבור','4','אלכסנדר בוגלצ\'וב','מפל"ג','מאופסן'],['47886456','תבור','4','רעות כהן','חמ"ל','הוצא'],['47886961','תבור','4','אלה ספיר','2','מאופסן'],['47886356','קלע תבור','3','רועי שליו','מפל"ג','מאופסן'],['47871946','M16','','דוד סגל','1','מאופסן','','2026-12-09 19:40','Ran']]);
+  D.cam=[['האמצעי','מסת"ב','מיקום','הערות','חייל','מחלקה','עודכן ב','עודכן ע"י'],['כוונת טריג\'יקון','016125','מאופסן','','דוד סגל','1'],['כוונת אקילה','99035086','מאופסן','','דוד סגל','1'],['כוונת טריג\'יקון','015875','על הלוחם','','גיל טוויטו','3']].map(x=>pad(x,8));
   D.qty=T([['קטגוריה','פריט','במחסן','בהוצאה','סה"כ'],['נשק','תבור',14,35],['נשק','M16',4,7],['אמצעים','משקפת',1,5],['אמצעים','אקילה',6,0],['תחמושת','5.56 מ"מ (מחסנית)',420,180]]);
   D.sol=T([['שם','מחלקה','מסת"ב נשק','הערות'],['דוד סגל','1','47871946'],['רן מזרחי','1','47872036'],['טל עזר','1','47886819'],['מיכל לביא','חמ"ל','47872021']]);
   D.log=T([['זמן','פעולה','פריט','מסת"ב','כמות','חייל','מחלקה','הערות','מבצע'],['2026-12-09 19:40','אפסון','M16','47871946','1','דוד סגל','1','','Ran'],['2026-12-09 19:42','הוצאה','תבור','47886456','1','רעות כהן','חמ"ל','משמרת ש"ג','Ran']]);
