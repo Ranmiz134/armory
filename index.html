@@ -42,6 +42,7 @@ input,select,textarea{width:100%;font-size:16px;padding:11px;border:1px solid va
 .btn:disabled{opacity:.45}
 .tag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff}
 .t-in{background:var(--ok)}.t-out{background:var(--am)}.t-un{background:#888}
+.t-on{background:#2f6f9f}
 .sel{width:26px;height:26px;border-radius:8px;border:2px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;flex:none}
 .sel.on{background:var(--g2);border-color:var(--g2)}
 .item{cursor:pointer}
@@ -226,7 +227,7 @@ function render(){
   if(keep){const q=$('#q');if(q){q.focus();try{q.setSelectionRange(keep[0],keep[0])}catch(e){}}}
   const stk=$('#stk');if(stk)stk.style.display=SEL.size?'':'none';
 }
-const tag=s=>s===ST_IN?'<span class="tag t-in">מאופסן</span>':s===ST_OUT?'<span class="tag t-out">הוצא</span>':'<span class="tag t-un">לא מעודכן</span>';
+const tag=s=>s===ST_IN?'<span class="tag t-in">מאופסן</span>':s===ST_OUT?'<span class="tag t-out">הוצא</span>':'<span class="tag t-on">על הלוחם</span>';
 function summary(){
   const r=regRows();const i=r.filter(x=>x.r[5]===ST_IN).length,o=r.filter(x=>x.r[5]===ST_OUT).length;
   return `<div class="sum"><div><b>${i}</b><span class="mu">מאופסנים</span></div><div><b>${o}</b><span class="mu">הוצאו</span></div><div><b>${r.length}</b><span class="mu">רשומים</span></div></div>`;
@@ -243,7 +244,7 @@ function vHome(){
     list=regRows().filter(x=>x.r[5]===ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[1]}));
   }else{
     const reg=regRows();
-    list=reg.filter(x=>x.r[5]!==ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[5]===ST_OUT?'הוצא':'לא מעודכן'}));
+    list=reg.filter(x=>x.r[5]!==ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[5]===ST_OUT?'הוצא':'על הלוחם'}));
     const have=new Set(reg.map(x=>x.r[0]));
     solRows().filter(x=>x.r[2]&&!have.has(x.r[2])).forEach(x=>list.push({serial:x.r[2],name:x.r[0],platoon:x.r[1],type:x.r[4],sub:'מהרשימה'}));
   }
