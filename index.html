@@ -246,14 +246,16 @@ function render(){
   if(keep){const q=$('#q');if(q){q.focus();try{q.setSelectionRange(keep[0],keep[0])}catch(e){}}}
   const stk=$('#stk');if(stk)stk.style.display=SEL.size?'':'none';
 }
-const tag=s=>s===ST_IN?'<span class="tag t-in">מאופסן</span>':s===ST_OUT?'<span class="tag t-out">הוצא</span>':'<span class="tag t-on">על הלוחם</span>';
+const tag=s=>s===ST_IN?'<span class="tag t-in">מאופסן</span>':s===ST_OUT?'<span class="tag t-out">הוצא</span>':'<span class="tag t-on">אצל החייל</span>';
 function summary(){
-  const w=regRows().map(x=>x.r[5]),c=camRows().map(x=>x.r[2]);
+  const reg=regRows(),have=new Set(reg.map(x=>x.r[0])),extra=new Set();
+  solRows().forEach(x=>{const s=x.r[2];if(s&&!have.has(s))extra.add(s)});
+  const w=reg.map(x=>x.r[5]).concat([...extra].map(()=>'')),c=camRows().map(x=>x.r[2]);
   const blk=(t,l)=>{const i=l.filter(s=>s===ST_IN).length,o=l.filter(s=>s===ST_OUT).length,n=l.length-i-o;
-    return `<h2>${t} <span class="mu">· סה"כ ${l.length} בטבלה</span></h2><div class="sum"><div><b>${i}</b><span class="mu">מאופסנים</span></div><div><b>${o}</b><span class="mu">הוצאו</span></div><div><b>${n}</b><span class="mu">על הלוחם</span></div></div>`};
+    return `<h2>${t} <span class="mu">· סה"כ ${l.length}</span></h2><div class="sum"><div><b>${i}</b><span class="mu">מאופסנים</span></div><div><b>${o}</b><span class="mu">הוצאו</span></div><div><b>${n}</b><span class="mu">אצל החייל</span></div></div>`};
   return blk('נשקים',w)+blk('צלם (כוונות ואמצעים)',c);
 }
-const ctag=s=>s===ST_IN?tag(s):s===ST_OUT?tag(s):(!s||s==='על הלוחם')?tag(''):`<span class="tag t-un">${esc(s)}</span>`;
+const ctag=s=>s===ST_IN?tag(s):s===ST_OUT?tag(s):(!s||s==='על הלוחם'||s==='אצל החייל')?tag(''):`<span class="tag t-un">${esc(s)}</span>`;
 function chips(){const p=plList();return `<div class="chips"><button class="chip ${PL===''?'on':''}" data-pl="">הכל</button>${p.map(x=>`<button class="chip ${PL===x?'on':''}" data-pl="${esc(x)}">${/^\d+$/.test(x)?'מחלקה '+esc(x):esc(x)}</button>`).join('')}</div>`}
 
 function vHome(){
@@ -266,8 +268,8 @@ function vHome(){
     list=regRows().filter(x=>x.r[5]===ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[1]})).concat(camRows().filter(x=>x.r[2]===ST_IN).map(x=>({serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[0]})));
   }else{
     const reg=regRows();
-    list=reg.filter(x=>x.r[5]!==ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[5]===ST_OUT?'הוצא':'על הלוחם'}));
-    list=list.concat(camRows().filter(x=>x.r[2]!==ST_IN).map(x=>({serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[2]===ST_OUT?'הוצא':'על הלוחם'})));
+    list=reg.filter(x=>x.r[5]!==ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[5]===ST_OUT?'הוצא':'אצל החייל'}));
+    list=list.concat(camRows().filter(x=>x.r[2]!==ST_IN).map(x=>({serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[2]===ST_OUT?'הוצא':'אצל החייל'})));
     const have=new Set(reg.map(x=>x.r[0]).concat(camRows().map(x=>x.r[1])));
     solRows().filter(x=>x.r[2]&&!have.has(x.r[2])).forEach(x=>list.push({serial:x.r[2],name:x.r[0],platoon:x.r[1],type:x.r[4],sub:'מהרשימה'}));
   }
@@ -297,8 +299,8 @@ function vCam(){
   <button class="btn sec" data-addc="1" style="margin-top:8px">+ פריט צלם חדש</button>`;
 }
 function camForm(row){
-  const r=row?D.cam[row-1]:pad([],8);const loc=r[2]||'על הלוחם';
-  const opts=[ST_IN,ST_OUT,'על הלוחם'];if(!opts.includes(loc))opts.push(loc);
+  const r=row?D.cam[row-1]:pad([],8);const loc=(r[2]==='על הלוחם'?'אצל החייל':r[2])||'אצל החייל';
+  const opts=[ST_IN,ST_OUT,'אצל החייל'];if(!opts.includes(loc))opts.push(loc);
   modal(`<h3>${row?'עריכת פריט צלם':'פריט צלם חדש'}</h3>
   <label>האמצעי (כוונת טריג'יקון, אקילה, עכבר, משקפת ...)</label><input id="c0" value="${esc(r[0])}">
   <label>מסת"ב</label><input id="c1" value="${esc(r[1])}" ${row?'readonly':''}>
@@ -504,7 +506,7 @@ if(DEMO){
   const hdr=(k)=>pad(['x'],WID[k]);
   const T=(a)=>a.map(x=>pad(x,9));
   D.reg=T([['מסת"ב','סוג','כנה','חייל','מחלקה','סטטוס','הערות','עודכן ב','עודכן ע"י'],['47872021','תבור','4','מיכל לביא','חמ"ל','מאופסן'],['47886710','תבור','4','אלכסנדר בוגלצ\'וב','מפל"ג','מאופסן'],['47886456','תבור','4','רעות כהן','חמ"ל','הוצא'],['47886961','תבור','4','אלה ספיר','2','מאופסן'],['47886356','קלע תבור','3','רועי שליו','מפל"ג','מאופסן'],['47871946','M16','','דוד סגל','1','מאופסן','','2026-12-09 19:40','Ran']]);
-  D.cam=[['האמצעי','מסת"ב','מיקום','הערות','חייל','מחלקה','עודכן ב','עודכן ע"י'],['כוונת טריג\'יקון','016125','מאופסן','','דוד סגל','1'],['כוונת אקילה','99035086','מאופסן','','דוד סגל','1'],['כוונת טריג\'יקון','015875','על הלוחם','','גיל טוויטו','3']].map(x=>pad(x,8));
+  D.cam=[['האמצעי','מסת"ב','מיקום','הערות','חייל','מחלקה','עודכן ב','עודכן ע"י'],['כוונת טריג\'יקון','016125','מאופסן','','דוד סגל','1'],['כוונת אקילה','99035086','מאופסן','','דוד סגל','1'],['כוונת טריג\'יקון','015875','אצל החייל','','גיל טוויטו','3']].map(x=>pad(x,8));
   D.qty=T([['קטגוריה','פריט','במחסן','בהוצאה','סה"כ'],['נשק','תבור',14,35],['נשק','M16',4,7],['אמצעים','משקפת',1,5],['אמצעים','אקילה',6,0],['תחמושת','5.56 מ"מ (מחסנית)',420,180]]);
   D.sol=T([['שם','מחלקה','מסת"ב נשק','הערות'],['דוד סגל','1','47871946'],['רן מזרחי','1','47872036'],['טל עזר','1','47886819'],['מיכל לביא','חמ"ל','47872021']]);
   D.log=T([['זמן','פעולה','פריט','מסת"ב','כמות','חייל','מחלקה','הערות','מבצע'],['2026-12-09 19:40','אפסון','M16','47871946','1','דוד סגל','1','','Ran'],['2026-12-09 19:42','הוצאה','תבור','47886456','1','רעות כהן','חמ"ל','משמרת ש"ג','Ran']]);
