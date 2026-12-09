@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b3a2a">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<title>נשקייה ותחמושת</title>
+<style>
+:root{--g:#2b3a2a;--g2:#46633f;--bg:#f1f2ee;--card:#fff;--tx:#1a2118;--mu:#6c7568;--ok:#1f9d55;--no:#c93b3b;--am:#c98a12;--ln:#dde1d8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#888;display:inline-block}
+.dot.on{background:#4cd27f}.dot.busy{background:#f2c14e}.dot.off{background:#e66}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 11px;font-size:15px}
+main{padding:12px 12px calc(86px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:12px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:21px;line-height:1}
+nav button.on{color:var(--g2);font-weight:700}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.mu{color:var(--mu);font-size:13px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.big button{border:0;border-radius:16px;padding:22px 8px;font-size:20px;font-weight:700;color:#fff}
+.big .out{background:#b4532a}.big .in{background:var(--g2)}
+.big small{display:block;font-weight:400;font-size:13px;opacity:.9;margin-top:4px}
+input,select,textarea{width:100%;font-size:16px;padding:11px;border:1px solid var(--ln);border-radius:10px;background:#fff;color:var(--tx);font-family:inherit}
+.search{margin-bottom:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.chip{border:1px solid var(--ln);background:#fff;border-radius:20px;padding:6px 13px;font-size:14px;white-space:nowrap;color:var(--tx)}
+.chip.on{background:var(--g2);color:#fff;border-color:var(--g2)}
+.btn{border:0;border-radius:12px;padding:13px 16px;font-size:17px;font-weight:700;background:var(--g2);color:#fff;width:100%}
+.btn.sec{background:#e5e8e0;color:var(--tx)}
+.btn.red{background:var(--no)}
+.btn:disabled{opacity:.45}
+.tag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff}
+.t-in{background:var(--ok)}.t-out{background:var(--am)}.t-un{background:#888}
+.sel{width:26px;height:26px;border-radius:8px;border:2px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;flex:none}
+.sel.on{background:var(--g2);border-color:var(--g2)}
+.item{cursor:pointer}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.sum div{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:8px;text-align:center}
+.sum b{display:block;font-size:22px}
+.sticky{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:7;max-width:696px;margin:0 auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.modal>div{background:#fff;width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 12px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:50px;height:50px;border-radius:12px;border:0;background:#e5e8e0;font-size:26px}
+.stepper input{text-align:center;font-size:22px;font-weight:700}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;border-radius:12px;padding:10px 16px;z-index:30;display:none;max-width:90%;text-align:center}
+.empty{text-align:center;color:var(--mu);padding:30px 10px}
+h2{font-size:15px;margin:14px 2px 8px;color:var(--g2)}
+.seg{display:flex;gap:6px}.seg button{flex:1;border:1px solid var(--ln);background:#fff;border-radius:10px;padding:10px 4px;font-size:15px}
+.seg button.on{background:var(--g2);color:#fff;border-color:var(--g2)}
+.login{text-align:center;padding:40px 16px}
+.login p{color:var(--mu)}
+</style>
+</head>
+<body>
+<header><h1>נשקייה ותחמושת</h1><span class="dot" id="dot"></span><button id="rf" title="רענון">↻</button><button id="cfg" title="הגדרות">⚙︎</button></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<div id="mod"></div>
+<script>
+const CLIENT_ID='405985610411-h5gl3jrdf5lpr5uj2htaggudlnvjkm1g.apps.googleusercontent.com';
+const DEFAULT_SHEET='1EXdBI516K5okNV2Dqm8FT1nvf6H40VHg7mItOMjXdzY';
+const SCOPE='https://www.googleapis.com/auth/spreadsheets openid email profile';
+const HINT=localStorage.getItem('armory.hint')||'ranmizrahi134@gmail.com';
+const KEY='armory';
+const DEMO=/[?&]demo=1/.test(location.search);
+const ST_IN='מאופסן',ST_OUT='הוצא';
+let SHEET_ID=localStorage.getItem(KEY+'.sheet')||DEFAULT_SHEET;
+const TABS={reg:'נשקים',qty:'כמותי',sol:'חיילים',log:'יומן'};
+let D={reg:[],qty:[],sol:[],log:[]};
+try{const c=JSON.parse(localStorage.getItem(KEY+'.cache')||'null');if(c&&c.sheet===SHEET_ID)D=c.d}catch(e){}
+let TAB='home',MODE=null,Q='',PL='',SEL=new Set(),FSTAT='',ME='',NOTE='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S=v=>String(v==null?'':v).trim();
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+function now(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function status(s){$('#dot').className='dot '+s}
+
+/* ---------- auth ---------- */
+let TOK=null,TOKEXP=0,tokClient=null,tokWait=null,GIS=null;
+try{const o=JSON.parse(localStorage.getItem(KEY+'.tok')||'null');if(o&&o.e>Date.now()+60000){TOK=o.t;TOKEXP=o.e}}catch(e){}
+ME=localStorage.getItem(KEY+'.me')||'';
+const hasTok=()=>TOK&&Date.now()<TOKEXP;
+function loadGIS(){
+  if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+  if(GIS)return GIS;
+  GIS=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=res;s.onerror=()=>{GIS=null;rej(new Error('לא ניתן לטעון את Google'))};document.head.appendChild(s)});
+  return GIS;
+}
+async function signIn(prompt){
+  await loadGIS();
+  return new Promise((res,rej)=>{
+    if(!tokClient)tokClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,hint:HINT,callback:r=>{
+      if(r&&r.access_token){TOK=r.access_token;TOKEXP=Date.now()+((+r.expires_in||3600)-90)*1000;try{localStorage.setItem(KEY+'.tok',JSON.stringify({t:TOK,e:TOKEXP}))}catch(e){}localStorage.setItem(KEY+'.signed','1');fetchMe();tokWait&&tokWait.res()}
+      else tokWait&&tokWait.rej(new Error((r&&r.error)||'ההתחברות נכשלה'));tokWait=null},
+      error_callback:e=>{tokWait&&tokWait.rej(new Error((e&&e.type)||'ההתחברות בוטלה'));tokWait=null}});
+    tokWait={res,rej};tokClient.requestAccessToken({prompt:prompt||''});
+  });
+}
+async function fetchMe(){try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+TOK}});if(!r.ok)return;const j=await r.json();ME=j.given_name||j.name||(j.email||'').split('@')[0];localStorage.setItem(KEY+'.me',ME)}catch(e){}}
+async function api(path,opt){
+  if(!hasTok())throw new Error('noauth');
+  const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID+path,Object.assign({},opt,{headers:{'Authorization':'Bearer '+TOK,'Content-Type':'application/json'}}));
+  if(r.status===401){TOK=null;try{localStorage.removeItem(KEY+'.tok')}catch(e){}throw new Error('noauth')}
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw new Error('Google '+r.status+' '+m)}
+  return r.json();
+}
+const errTxt=m=>m==='noauth'?'':/403|permission/i.test(m)?'אין הרשאה לגיליון. הגיליון צריך להיות משותף עם המייל שנכנסת איתו.':/404|not found/i.test(m)?'הגיליון לא נמצא.':String(m).slice(0,90);
+
+/* ---------- data ---------- */
+const RNG={reg:"'נשקים'!A1:I3000",qty:"'כמותי'!A1:E500",sol:"'חיילים'!A1:D1500",log:"'יומן'!A1:I20000"};
+const pad=(a,n)=>{a=(a||[]).slice(0,n);while(a.length<n)a.push('');return a.map(S)};
+const WID={reg:9,qty:5,sol:4,log:9};
+async function load(){
+  if(DEMO){return}
+  status('busy');
+  try{
+    const q=Object.values(RNG).map(r=>'ranges='+encodeURIComponent(r)).join('&');
+    const j=await api('/values:batchGet?valueRenderOption=FORMATTED_VALUE&'+q);
+    const ks=Object.keys(RNG);
+    ks.forEach((k,i)=>{D[k]=(j.valueRanges[i].values||[]).map(r=>pad(r,WID[k]))});
+    try{localStorage.setItem(KEY+'.cache',JSON.stringify({sheet:SHEET_ID,d:D}))}catch(e){}
+    status('on');
+  }catch(e){status('off');throw e}
+}
+function colL(n){return String.fromCharCode(65+n)}
+/* ops: {set:[range,[[..]]]} or {add:[tab,[row]]} */
+async function commit(ops){
+  if(DEMO){
+    for(const o of ops){
+      if(o.set){const m=/'(.+)'!([A-Z])(\d+)/.exec(o.set[0]);const k=Object.keys(TABS).find(x=>TABS[x]===m[1]);const ci=m[2].charCodeAt(0)-65,ri=+m[3]-1;while(D[k].length<=ri)D[k].push(pad([],WID[k]));o.set[1][0].forEach((v,i)=>D[k][ri][ci+i]=S(v))}
+      else{const k=Object.keys(TABS).find(x=>TABS[x]===o.add[0]);D[k].push(pad(o.add[1],WID[k]))}
+    }return;
+  }
+  const sets=ops.filter(o=>o.set).map(o=>({range:o.set[0],values:o.set[1]}));
+  if(sets.length)await api('/values:batchUpdate',{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:sets})});
+  for(const o of ops.filter(o=>o.add)){
+    await api('/values/'+encodeURIComponent("'"+o.add[0]+"'!A1")+':append?valueInputOption='+(o.formula?'USER_ENTERED':'RAW')+'&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:[o.add[1]]})});
+  }
+}
+async function sync(quiet){
+  if(DEMO){render();return}
+  if(!hasTok()){render();return}
+  try{await load();render()}catch(e){const t=errTxt(e.message);if(t&&!quiet)toast(t);render()}
+}
+async function ensure(){ /* fresh load before a write */
+  if(DEMO)return;
+  if(!hasTok()){await signIn('')}
+  await load();
+}
+/* ---------- helpers on data ---------- */
+const rows=k=>D[k].map((r,i)=>({r,i,row:i+1})).filter(x=>x.i>0&&x.r.some(c=>c!==''));
+const regRows=()=>rows('reg'), solRows=()=>rows('sol'), qtyRows=()=>rows('qty');
+const num=v=>{const n=parseInt(String(v).replace(/[^\d-]/g,''),10);return isNaN(n)?0:n};
+const norm=s=>S(s).toLowerCase().replace(/[׳'"״]/g,'');
+function plList(){const s=new Set();regRows().forEach(x=>x.r[4]&&s.add(x.r[4]));solRows().forEach(x=>x.r[1]&&s.add(x.r[1]));return [...s].sort((a,b)=>(+a||999)-(+b||999)||a.localeCompare(b,'he'))}
+function matches(q,...f){q=norm(q);if(!q)return true;return q.split(/\s+/).every(w=>f.some(x=>norm(x).includes(w)))}
+function logOp(action,item,serial,qty,soldier,pl,note){return {add:[TABS.log,[now(),action,item,serial,qty,soldier,pl,note,ME||'']]}}
+
+/* ---------- actions ---------- */
+async function doWeapons(action,keys,note){
+  /* action: ST_OUT (הוצאה) or ST_IN (אפסון); keys: [{serial, name, platoon, type}] */
+  await ensure();
+  const ops=[],done=[],skip=[];
+  const stamp=now();
+  for(const k of keys){
+    const cur=regRows().find(x=>x.r[0]===k.serial);
+    const label=action===ST_OUT?'הוצאה':'אפסון';
+    if(cur){
+      if(cur.r[5]===action){skip.push((cur.r[3]||k.serial)+' כבר '+(action===ST_OUT?'הוצא':'מאופסן'));continue}
+      if(action===ST_OUT&&cur.r[5]!==ST_IN){skip.push((cur.r[3]||k.serial)+' לא מאופסן');continue}
+      ops.push({set:[`'${TABS.reg}'!F${cur.row}:I${cur.row}`,[[action,note||cur.r[6],stamp,ME||'']]]});
+      ops.push(logOp(label,cur.r[1],cur.r[0],1,cur.r[3],cur.r[4],note));
+    }else{
+      if(action===ST_OUT){skip.push(k.name+' לא רשום כמאופסן');continue}
+      ops.push({add:[TABS.reg,[k.serial,k.type||'','',k.name||'',k.platoon||'',ST_IN,note||'',stamp,ME||'']]});
+      ops.push(logOp(label,k.type||'נשק',k.serial,1,k.name,k.platoon,note));
+    }
+    done.push(k.serial);
+  }
+  if(ops.length)await commit(ops);
+  if(!DEMO&&ops.length)await load();
+  return {done:done.length,skip};
+}
+async function doQty(action,name,n,who,note){
+  await ensure();
+  const it=qtyRows().find(x=>x.r[1]===name);
+  if(!it)throw new Error('הפריט לא נמצא');
+  let st=num(it.r[2]),out=num(it.r[3]);
+  if(action==='הוצאה'){if(n>st)throw new Error('במחסן יש רק '+st);st-=n;out+=n}
+  else if(action==='אפסון'){if(n>out)throw new Error('בהוצאה יש רק '+out);st+=n;out-=n}
+  else if(action==='תוספת מלאי'){st+=n}
+  else if(action==='הפחתת מלאי'){if(n>st)throw new Error('במחסן יש רק '+st);st-=n}
+  const ops=[{set:[`'${TABS.qty}'!C${it.row}:D${it.row}`,[[st,out]]]},logOp(action,name,'',n,who,'',note)];
+  await commit(ops);
+  if(!DEMO)await load();
+  return {st,out};
+}
+
+/* ---------- UI ---------- */
+function setTab(t){TAB=t;MODE=null;Q='';PL='';SEL.clear();FSTAT='';NOTE='';render();window.scrollTo(0,0)}
+const TABDEF=[['home','🛡️','פעולה'],['reg','🔫','נשקים'],['qty','📦','ארמו"ן וציוד'],['sol','👥','חיילים'],['log','📋','יומן']];
+function render(){
+  $('#nav').innerHTML=TABDEF.map(([k,i,t])=>`<button data-tab="${k}" class="${TAB===k?'on':''}"><b>${i}</b>${t}</button>`).join('');
+  const a=$('#app');
+  if(!DEMO&&!hasTok()&&!D.reg.length&&!D.sol.length){a.innerHTML=`<div class="login"><div style="font-size:54px">🛡️</div><h2 style="font-size:20px;color:var(--tx)">ניהול נשקים וארמו"ן</h2><p>התחבר עם חשבון Google שיש לו גישה לגיליון.</p><button class="btn" id="go">התחברות</button></div>`;return}
+  const v={home:vHome,reg:vReg,qty:vQty,sol:vSol,log:vLog}[TAB]();
+  const keep=document.activeElement&&document.activeElement.id==='q'?[document.activeElement.selectionStart]:null;
+  a.innerHTML=v;
+  if(keep){const q=$('#q');if(q){q.focus();try{q.setSelectionRange(keep[0],keep[0])}catch(e){}}}
+  const stk=$('#stk');if(stk)stk.style.display=SEL.size?'':'none';
+}
+const tag=s=>s===ST_IN?'<span class="tag t-in">מאופסן</span>':s===ST_OUT?'<span class="tag t-out">הוצא</span>':'<span class="tag t-un">לא מעודכן</span>';
+function summary(){
+  const r=regRows();const i=r.filter(x=>x.r[5]===ST_IN).length,o=r.filter(x=>x.r[5]===ST_OUT).length;
+  return `<div class="sum"><div><b>${i}</b><span class="mu">מאופסנים</span></div><div><b>${o}</b><span class="mu">הוצאו</span></div><div><b>${r.length}</b><span class="mu">רשומים</span></div></div>`;
+}
+function chips(){const p=plList();return `<div class="chips"><button class="chip ${PL===''?'on':''}" data-pl="">הכל</button>${p.map(x=>`<button class="chip ${PL===x?'on':''}" data-pl="${esc(x)}">${/^\d+$/.test(x)?'מחלקה '+esc(x):esc(x)}</button>`).join('')}</div>`}
+
+function vHome(){
+  if(!MODE)return summary()+`<div class="big"><button class="out" data-mode="out">הוצאה<small>מהנשקייה לחייל</small></button><button class="in" data-mode="in">אפסון<small>החזרה לנשקייה</small></button></div>
+  <div class="card"><div class="row"><div class="grow"><b>ארמו"ן וציוד</b><div class="mu">הוצאה ואפסון לפי כמות</div></div><button class="chip" data-tab="qty">פתח</button></div></div>
+  <h2>פעולות אחרונות</h2>${D.log.slice(1).filter(r=>r.some(c=>c)).slice(-5).reverse().map(logCard).join('')||'<div class="empty">אין עדיין פעולות</div>'}`;
+  const out=MODE==='out';
+  let list=[];
+  if(out){
+    list=regRows().filter(x=>x.r[5]===ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[1]}));
+  }else{
+    const reg=regRows();
+    list=reg.filter(x=>x.r[5]!==ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:'הוצא'}));
+    const have=new Set(reg.map(x=>x.r[0]));
+    solRows().filter(x=>x.r[2]&&!have.has(x.r[2])).forEach(x=>list.push({serial:x.r[2],name:x.r[0],platoon:x.r[1],type:'',sub:'מהרשימה'}));
+  }
+  list=list.filter(x=>(!PL||x.platoon===PL)&&matches(Q,x.name,x.serial,x.type,x.platoon));
+  return `<div class="row" style="margin-bottom:10px"><button class="chip" data-mode="">→ חזרה</button><b style="font-size:19px">${out?'הוצאת נשק':'אפסון נשק'}</b></div>
+  <input class="search" id="q" placeholder="חיפוש לפי שם או מסת&quot;ב" value="${esc(Q)}" autocomplete="off">${chips()}
+  ${list.length?list.map(x=>`<div class="card item row" data-sel="${esc(x.serial)}"><div class="sel ${SEL.has(x.serial)?'on':''}">${SEL.has(x.serial)?'✓':''}</div><div class="grow"><b>${esc(x.name||'ללא שם')}</b><div class="mu">${esc(x.serial)}${x.type?' · '+esc(x.type):''}${x.platoon?' · מחלקה '+esc(x.platoon):''}</div></div>${out?'':`<span class="mu">${esc(x.sub)}</span>`}</div>`).join(''):`<div class="empty">${out?'אין נשקים מאופסנים שתואמים':'לא נמצא'}</div>`}
+  ${out?'':`<button class="btn sec" data-addw="1" style="margin-top:6px">+ נשק שלא ברשימה</button>`}
+  <div style="height:70px"></div>
+  <div class="sticky" id="stk" style="display:${SEL.size?'':'none'}"><div class="card" style="margin:0 0 8px;padding:8px"><input id="note" placeholder="הערה (לא חובה)" value="${esc(NOTE)}"></div><button class="btn ${out?'red':''}" id="gox" style="${out?'background:#b4532a':''}">${out?'הוצא':'אפסן'} <span id="cnt">${SEL.size}</span></button></div>`;
+}
+function vReg(){
+  let l=regRows().filter(x=>(!PL||x.r[4]===PL)&&(!FSTAT||x.r[5]===FSTAT)&&matches(Q,x.r[0],x.r[1],x.r[3],x.r[4],x.r[6]));
+  l.sort((a,b)=>(a.r[3]||'').localeCompare(b.r[3]||'','he'));
+  return summary()+`<input class="search" id="q" placeholder="חיפוש" value="${esc(Q)}" autocomplete="off">
+  <div class="chips"><button class="chip ${FSTAT===''?'on':''}" data-fs="">כל הסטטוסים</button><button class="chip ${FSTAT===ST_IN?'on':''}" data-fs="${ST_IN}">מאופסנים</button><button class="chip ${FSTAT===ST_OUT?'on':''}" data-fs="${ST_OUT}">הוצאו</button></div>${chips()}
+  ${l.map(x=>`<div class="card item row" data-edw="${x.row}"><div class="grow"><b>${esc(x.r[3]||'ללא שם')}</b><div class="mu">${esc(x.r[0])}${x.r[1]?' · '+esc(x.r[1]):''}${x.r[2]?' · כנה '+esc(x.r[2]):''}${x.r[4]?' · מחלקה '+esc(x.r[4]):''}</div>${x.r[6]?`<div class="mu">${esc(x.r[6])}</div>`:''}</div>${tag(x.r[5])}</div>`).join('')||'<div class="empty">אין נשקים</div>'}
+  <button class="btn sec" data-addw="1">+ הוספת נשק</button>
+  <button class="btn sec" id="cpreg" style="margin-top:8px">העתק רשימת מאופסנים</button>`;
+}
+function vQty(){
+  const l=qtyRows().filter(x=>matches(Q,x.r[1],x.r[0]));
+  const cats=[...new Set(l.map(x=>x.r[0]||'אחר'))];
+  return `<input class="search" id="q" placeholder="חיפוש פריט" value="${esc(Q)}" autocomplete="off">
+  ${cats.map(c=>`<h2>${esc(c)}</h2>`+l.filter(x=>(x.r[0]||'אחר')===c).map(x=>`<div class="card item row" data-qi="${x.row}"><div class="grow"><b>${esc(x.r[1])}</b><div class="mu">סה"כ ${num(x.r[2])+num(x.r[3])}</div></div><div style="text-align:center"><b style="font-size:20px">${num(x.r[2])}</b><div class="mu">במחסן</div></div><div style="text-align:center;min-width:54px"><b style="font-size:20px;color:var(--am)">${num(x.r[3])}</b><div class="mu">בהוצאה</div></div></div>`).join('')).join('')||'<div class="empty">אין פריטים</div>'}
+  <button class="btn sec" data-addq="1" style="margin-top:8px">+ פריט חדש</button>`;
+}
+function vSol(){
+  const l=solRows().filter(x=>(!PL||x.r[1]===PL)&&matches(Q,x.r[0],x.r[1],x.r[2]));
+  const reg=new Map(regRows().map(x=>[x.r[0],x.r[5]]));
+  return `<input class="search" id="q" placeholder="חיפוש שם / מסת&quot;ב" value="${esc(Q)}" autocomplete="off">${chips()}
+  <div class="mu" style="margin:0 2px 8px">${l.length} חיילים</div>
+  ${l.map(x=>`<div class="card item row" data-eds="${x.row}"><div class="grow"><b>${esc(x.r[0])}</b><div class="mu">${x.r[2]?esc(x.r[2]):'אין מסת"ב'}${x.r[1]?' · מחלקה '+esc(x.r[1]):''}${x.r[3]?' · '+esc(x.r[3]):''}</div></div>${x.r[2]?tag(reg.get(x.r[2])):''}</div>`).join('')||'<div class="empty">אין חיילים</div>'}
+  <button class="btn sec" data-adds="1">+ חייל חדש</button>`;
+}
+function logCard(r){
+  const w=r[1]==='הוצאה'?'t-out':r[1]==='אפסון'?'t-in':'t-un';
+  return `<div class="card"><div class="row"><span class="tag ${w}">${esc(r[1])}</span><b class="grow">${esc(r[5]||r[2])}</b><span class="mu">${esc(r[0])}</span></div><div class="mu" style="margin-top:4px">${esc(r[2])}${r[3]?' · '+esc(r[3]):''}${r[4]&&r[4]!=='1'?' · כמות '+esc(r[4]):''}${r[6]?' · מחלקה '+esc(r[6]):''}${r[7]?' · '+esc(r[7]):''}${r[8]?' · '+esc(r[8]):''}</div></div>`;
+}
+function vLog(){
+  const l=D.log.slice(1).filter(r=>r.some(c=>c)).filter(r=>matches(Q,...r)).reverse().slice(0,150);
+  return `<input class="search" id="q" placeholder="חיפוש ביומן" value="${esc(Q)}" autocomplete="off">${l.map(logCard).join('')||'<div class="empty">היומן ריק</div>'}`;
+}
+
+/* ---------- modals ---------- */
+function modal(html){$('#mod').innerHTML=`<div class="modal"><div>${html}</div></div>`;$('#mod .modal').addEventListener('click',e=>{if(e.target.classList.contains('modal'))closeM()})}
+function closeM(){$('#mod').innerHTML=''}
+const val=id=>S(($('#'+id)||{}).value);
+function weaponForm(row){
+  const r=row?D.reg[row-1]:pad([],9);const pls=plList();
+  modal(`<h3>${row?'עריכת נשק':'נשק חדש'}</h3>
+  <label>מסת"ב</label><input id="f0" value="${esc(r[0])}" inputmode="numeric" ${row?'readonly':''}>
+  <label>סוג (תבור, M16 ...)</label><input id="f1" value="${esc(r[1])}">
+  <label>כנה</label><input id="f2" value="${esc(r[2])}">
+  <label>שם חייל</label><input id="f3" value="${esc(r[3])}" list="sl">
+  <datalist id="sl">${solRows().map(x=>`<option value="${esc(x.r[0])}">`).join('')}</datalist>
+  <label>מחלקה</label><input id="f4" value="${esc(r[4])}" list="pl"><datalist id="pl">${pls.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+  <label>סטטוס</label><select id="f5"><option value="${ST_IN}" ${r[5]!==ST_OUT?'selected':''}>מאופסן</option><option value="${ST_OUT}" ${r[5]===ST_OUT?'selected':''}>הוצא</option></select>
+  <label>הערות</label><input id="f6" value="${esc(r[6])}">
+  <div style="height:12px"></div><button class="btn" id="svw" data-row="${row||''}">שמירה</button>
+  ${row?`<button class="btn sec" id="dlw" data-row="${row}" style="margin-top:8px">מחיקה מהרשימה</button>`:''}`);
+  if(!row){const f3=$('#f3');f3.addEventListener('change',()=>{const s=solRows().find(x=>x.r[0]===f3.value);if(s){if(!$('#f0').value)$('#f0').value=s.r[2];$('#f4').value=s.r[1]}})}
+}
+async function saveWeapon(row){
+  const v=[0,1,2,3,4,5,6].map(i=>val('f'+i));
+  if(!v[0]){toast('חסר מסת"ב');return}
+  const b=$('#svw');b.disabled=true;
+  try{
+    await ensure();
+    if(row){
+      const cur=D.reg[row-1];
+      if(!cur||cur[0]!==v[0])throw new Error('הרשומה השתנתה, רענן ונסה שוב');
+      const ch=cur[5]!==v[5];
+      const ops=[{set:[`'${TABS.reg}'!A${row}:I${row}`,[[v[0],v[1],v[2],v[3],v[4],v[5],v[6],now(),ME||'']]]}];
+      if(ch)ops.push(logOp('תיקון סטטוס',v[1],v[0],1,v[3],v[4],'שונה ל'+v[5]));
+      await commit(ops);
+    }else{
+      if(regRows().some(x=>x.r[0]===v[0]))throw new Error('המסת"ב כבר קיים');
+      await commit([{add:[TABS.reg,[v[0],v[1],v[2],v[3],v[4],v[5],v[6],now(),ME||'']]},logOp('הוספת נשק',v[1],v[0],1,v[3],v[4],v[5])]);
+    }
+    if(!DEMO)await load();
+    closeM();render();toast('נשמר');
+  }catch(e){b.disabled=false;toast(e.message==='popup_closed'?'ההתחברות בוטלה':String(e.message).slice(0,90))}
+}
+function solForm(row){
+  const r=row?D.sol[row-1]:pad([],4);
+  modal(`<h3>${row?'עריכת חייל':'חייל חדש'}</h3>
+  <label>שם</label><input id="s0" value="${esc(r[0])}">
+  <label>מחלקה</label><input id="s1" value="${esc(r[1])}" list="pl2"><datalist id="pl2">${plList().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+  <label>מסת"ב נשק</label><input id="s2" value="${esc(r[2])}" inputmode="numeric">
+  <label>הערות</label><input id="s3" value="${esc(r[3])}">
+  <div style="height:12px"></div><button class="btn" id="svs" data-row="${row||''}">שמירה</button>
+  ${row?`<button class="btn sec" id="dls" data-row="${row}" style="margin-top:8px">מחיקה</button>`:''}`);
+}
+async function saveSol(row,del){
+  const v=[0,1,2,3].map(i=>val('s'+i));
+  if(!del&&!v[0]){toast('חסר שם');return}
+  try{
+    await ensure();
+    if(row){await commit([{set:[`'${TABS.sol}'!A${row}:D${row}`,[del?['','','','']:v]]}])}
+    else await commit([{add:[TABS.sol,v]}]);
+    if(!DEMO)await load();
+    closeM();render();toast(del?'נמחק':'נשמר');
+  }catch(e){toast(String(e.message).slice(0,90))}
+}
+function qtyForm(row){
+  const r=D.qty[row-1];let act='הוצאה',n=1;
+  const draw=()=>modal(`<h3>${esc(r[1])}</h3><div class="mu" style="margin-bottom:10px">במחסן ${num(r[2])} · בהוצאה ${num(r[3])}</div>
+  <div class="seg" style="flex-wrap:wrap">${['הוצאה','אפסון','תוספת מלאי','הפחתת מלאי'].map(a=>`<button data-qa="${a}" class="${act===a?'on':''}" style="flex:1 1 45%;margin-bottom:6px">${a}</button>`).join('')}</div>
+  <label>כמות</label><div class="stepper"><button data-qd="-1">−</button><input id="qn" type="number" inputmode="numeric" value="${n}" min="1"><button data-qd="1">+</button></div>
+  ${act==='הוצאה'||act==='אפסון'?`<label>${act==='הוצאה'?'מי לוקח (שם / מחלקה)':'מי מחזיר'}</label><input id="qw">`:''}
+  <label>הערה (לא חובה)</label><input id="qt">
+  <div style="height:12px"></div><button class="btn" id="svq">אישור</button>`);
+  qtyForm.draw=draw;qtyForm.get=()=>({act,n:()=>n,set:(a,m)=>{if(a)act=a;if(m!=null)n=m}});draw();
+  qtyForm.row=row;
+}
+function qtyAddForm(){
+  const cats=[...new Set(qtyRows().map(x=>x.r[0]))];
+  modal(`<h3>פריט חדש</h3><label>קטגוריה (נשק, אמצעים, תחמושת ...)</label><input id="n0" list="cl" value="תחמושת"><datalist id="cl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <label>שם הפריט</label><input id="n1"><label>כמות התחלתית במחסן</label><input id="n2" type="number" inputmode="numeric" value="0">
+  <div style="height:12px"></div><button class="btn" id="svn">הוספה</button>`);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,[data-sel],[data-edw],[data-qi],[data-eds]');if(!t)return;
+  const d=t.dataset;
+  if(t.id==='go'){try{status('busy');await signIn('');await sync()}catch(er){status('off');toast('ההתחברות נכשלה')}return}
+  if(t.id==='rf'){if(!hasTok()&&!DEMO){try{await signIn('')}catch(er){return}}await sync();toast('עודכן');return}
+  if(t.id==='cfg'){modal(`<h3>הגדרות</h3><div class="mu">גיליון: ${esc(SHEET_ID)}</div><label>קישור או מזהה של גיליון אחר</label><input id="sh" placeholder="הדבק קישור"><div style="height:10px"></div><button class="btn" id="svsh">החלף גיליון</button><button class="btn sec" id="so" style="margin-top:8px">התנתקות</button>${DEMO?'':`<div class="mu" style="margin-top:10px">הנתונים נשמרים גם בזיכרון הטלפון לפתיחה מהירה.</div>`}`);return}
+  if(t.id==='svsh'){const m=/\/d\/([\w-]+)/.exec(val('sh'))||/^([\w-]{20,})$/.exec(val('sh'));if(!m){toast('קישור לא תקין');return}localStorage.setItem(KEY+'.sheet',m[1]);location.reload();return}
+  if(t.id==='so'){['tok','signed','cache'].forEach(k=>localStorage.removeItem(KEY+'.'+k));location.reload();return}
+  if(d.tab){setTab(d.tab);return}
+  if(d.mode!==undefined){MODE=d.mode||null;Q='';PL='';SEL.clear();NOTE='';render();window.scrollTo(0,0);return}
+  if(d.pl!==undefined){PL=d.pl;render();return}
+  if(d.fs!==undefined){FSTAT=d.fs;render();return}
+  if(d.sel!==undefined){const k=d.sel;SEL.has(k)?SEL.delete(k):SEL.add(k);render();return}
+  if(t.id==='gox'){
+    const out=MODE==='out';NOTE=val('note');
+    const reg=regRows();
+    const list=[...SEL].map(s=>{const r=reg.find(x=>x.r[0]===s);if(r)return {serial:s,name:r.r[3],platoon:r.r[4],type:r.r[1]};const so=solRows().find(x=>x.r[2]===s);return {serial:s,name:so?so.r[0]:'',platoon:so?so.r[1]:'',type:''}});
+    if(out&&!confirm('להוציא '+list.length+' נשקים?'))return;
+    t.disabled=true;
+    try{const res=await doWeapons(out?ST_OUT:ST_IN,list,NOTE);SEL.clear();NOTE='';render();toast((res.done?(out?'הוצאו ':'אופסנו ')+res.done:'לא בוצעה פעולה')+(res.skip.length?' · דולגו: '+res.skip.join(', '):''))}
+    catch(er){t.disabled=false;toast(er.message==='popup_closed'?'ההתחברות בוטלה':String(er.message).slice(0,100))}
+    return}
+  if(d.addw){weaponForm(0);return}
+  if(d.edw){weaponForm(+d.edw);return}
+  if(t.id==='svw'){saveWeapon(+d.row||0);return}
+  if(t.id==='dlw'){if(!confirm('למחוק את הנשק מהרשימה?'))return;try{await ensure();await commit([{set:[`'${TABS.reg}'!A${d.row}:I${d.row}`,[['','','','','','','','','']]]},logOp('מחיקת נשק',D.reg[d.row-1][1],D.reg[d.row-1][0],1,D.reg[d.row-1][3],D.reg[d.row-1][4],'')]);if(!DEMO)await load();closeM();render()}catch(er){toast(String(er.message).slice(0,90))}return}
+  if(d.adds){solForm(0);return}
+  if(d.eds){solForm(+d.eds);return}
+  if(t.id==='svs'){saveSol(+d.row||0,false);return}
+  if(t.id==='dls'){if(confirm('למחוק את החייל מהרשימה?'))saveSol(+d.row,true);return}
+  if(d.qi){qtyForm(+d.qi);return}
+  if(d.addq){qtyAddForm();return}
+  if(d.qa){const g=qtyForm.get();g.set(d.qa,+val('qn')||1);qtyForm.draw();return}
+  if(d.qd){const i=$('#qn');i.value=Math.max(1,(+i.value||1)+ +d.qd);return}
+  if(t.id==='svq'){
+    const g=qtyForm.get();const n=+val('qn');if(!(n>0)){toast('כמות לא תקינה');return}
+    t.disabled=true;
+    try{const r=await doQty(g.act,D.qty[qtyForm.row-1][1],n,val('qw'),val('qt'));closeM();render();toast('בוצע · במחסן '+r.st+' · בהוצאה '+r.out)}
+    catch(er){t.disabled=false;toast(er.message==='popup_closed'?'ההתחברות בוטלה':String(er.message).slice(0,100))}
+    return}
+  if(t.id==='svn'){
+    const c=val('n0'),n=val('n1'),q=num(val('n2'));if(!n){toast('חסר שם פריט');return}
+    try{await ensure();if(qtyRows().some(x=>x.r[1]===n))throw new Error('הפריט כבר קיים');
+      const row=D.qty.length+1;await commit([{add:[TABS.qty,[c,n,q,0,'=C'+row+'+D'+row]],formula:true},logOp('פריט חדש',n,'',q,'','','')]);
+      if(!DEMO)await load();closeM();render();toast('נוסף')}catch(er){toast(String(er.message).slice(0,90))}return}
+  if(t.id==='cpreg'){
+    const l=regRows().filter(x=>x.r[5]===ST_IN);
+    const txt='*נשקים מאופסנים:* '+l.length+'\n'+l.map(x=>`${x.r[3]||'-'} (${x.r[1]||''} ${x.r[0]})`.replace('  ',' ')).join('\n');
+    try{await navigator.clipboard.writeText(txt);toast('הועתק')}catch(er){toast('ההעתקה נכשלה')}return}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){Q=e.target.value;render()}
+  if(e.target.id==='note')NOTE=e.target.value;
+});
+render();
+if(DEMO){
+  const hdr=(k)=>pad(['x'],WID[k]);
+  const T=(a)=>a.map(x=>pad(x,9));
+  D.reg=T([['מסת"ב','סוג','כנה','חייל','מחלקה','סטטוס','הערות','עודכן ב','עודכן ע"י'],['47872021','תבור','4','מיכל לביא','חמ"ל','מאופסן'],['47886710','תבור','4','אלכסנדר בוגלצ\'וב','מפל"ג','מאופסן'],['47886456','תבור','4','רעות כהן','חמ"ל','הוצא'],['47886961','תבור','4','אלה ספיר','2','מאופסן'],['47886356','קלע תבור','3','רועי שליו','מפל"ג','מאופסן'],['47871946','M16','','דוד סגל','1','מאופסן','','2026-12-09 19:40','Ran']]);
+  D.qty=T([['קטגוריה','פריט','במחסן','בהוצאה','סה"כ'],['נשק','תבור',14,35],['נשק','M16',4,7],['אמצעים','משקפת',1,5],['אמצעים','אקילה',6,0],['תחמושת','5.56 מ"מ (מחסנית)',420,180]]);
+  D.sol=T([['שם','מחלקה','מסת"ב נשק','הערות'],['דוד סגל','1','47871946'],['רן מזרחי','1','47872036'],['טל עזר','1','47886819'],['מיכל לביא','חמ"ל','47872021']]);
+  D.log=T([['זמן','פעולה','פריט','מסת"ב','כמות','חייל','מחלקה','הערות','מבצע'],['2026-12-09 19:40','אפסון','M16','47871946','1','דוד סגל','1','','Ran'],['2026-12-09 19:42','הוצאה','תבור','47886456','1','רעות כהן','חמ"ל','משמרת ש"ג','Ran']]);
+  status('on');ME='Ran';render();
+}else{
+  if(hasTok())sync(true);
+  else if(localStorage.getItem(KEY+'.signed')==='1'){render()}
+  setInterval(()=>{if(!document.hidden&&hasTok()&&!document.querySelector('.modal')&&!SEL.size)sync(true)},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hasTok()&&!SEL.size&&!document.querySelector('.modal'))sync(true)});
+}
+</script>
+</body>
+</html>
