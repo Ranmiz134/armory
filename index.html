@@ -447,7 +447,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='shb'){
     const base='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit';
     const G=SHEET_ID===DEFAULT_SHEET;
-    const tabs=[['טבלת שליטה מרכזת',3002],['טבלת שליטה',3000],['תכולת מערום כנה',3003],['ארון אופטיקה',3004],['תצוגת מחלקות',2000],['נשקים',1261099477],['מעקב צלם',3001],['כמותי',1400153856],['חיילים',502884399],['יומן',1308346856]];
+    const tabs=[['טבלת שליטה מרכזת',3002],['תכולת מערום כנה',3003],['ארון אופטיקה',3004],['תצוגת מחלקות',2000],['נשקים',1261099477],['מעקב צלם',3001],['כמותי',1400153856],['חיילים',502884399],['יומן',1308346856]];
     modal(`<h3>הגיליון</h3>${G?tabs.map(([n,g],i)=>`<a class="btn ${i?'sec':''}" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" href="${base}?gid=${g}" target="_blank" rel="noopener">${n}</a>`).join(''):`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${base}" target="_blank" rel="noopener">פתיחת הגיליון</a>`}`);return}
   if(t.id==='rf'){if(!hasTok()&&!DEMO){try{await signIn('')}catch(er){return}}await sync();toast('עודכן');return}
   if(t.id==='cfg'){modal(`<h3>הגדרות</h3><div class="mu">גיליון: ${esc(SHEET_ID)}</div><label>קישור או מזהה של גיליון אחר</label><input id="sh" placeholder="הדבק קישור"><div style="height:10px"></div><button class="btn" id="svsh">החלף גיליון</button><button class="btn sec" id="so" style="margin-top:8px">התנתקות</button>${DEMO?'':`<div class="mu" style="margin-top:10px">הנתונים נשמרים גם בזיכרון הטלפון לפתיחה מהירה.</div>`}`);return}
