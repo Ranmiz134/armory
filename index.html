@@ -85,7 +85,7 @@ let SHEET_ID=localStorage.getItem(KEY+'.sheet')||DEFAULT_SHEET;
 const TABS={reg:'נשקים',cam:'מעקב צלם',qty:'כמותי',sol:'חיילים',log:'יומן'};
 let D={reg:[],cam:[],qty:[],sol:[],log:[]};
 try{const c=JSON.parse(localStorage.getItem(KEY+'.cache')||'null');if(c&&c.sheet===SHEET_ID)D=Object.assign(D,c.d)}catch(e){}
-let TAB='home',MODE=null,Q='',PL='',SEL=new Set(),FSTAT='',ME='',NOTE='';
+let TAB='home',MODE=null,Q='',PL='',SEL=new Set(),FSTAT='',ME='',NOTE='',KANA={};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S=v=>String(v==null?'':v).trim();
@@ -186,12 +186,13 @@ async function doWeapons(action,keys,note){
     if(cur){
       if(cur.r[5]===action){skip.push((cur.r[3]||k.serial)+' כבר '+(action===ST_OUT?'הוצא':'מאופסן'));continue}
       if(action===ST_OUT&&cur.r[5]!==ST_IN){skip.push((cur.r[3]||k.serial)+' לא מאופסן');continue}
+      if(action===ST_IN&&k.kana)ops.push({set:[`'${TABS.reg}'!C${cur.row}`,[[k.kana]]]});
       ops.push({set:[`'${TABS.reg}'!F${cur.row}:I${cur.row}`,[[action,note||cur.r[6],stamp,ME||'']]]});
-      ops.push(logOp(label,cur.r[1],cur.r[0],1,cur.r[3],cur.r[4],note));
+      ops.push(logOp(label,cur.r[1],cur.r[0],1,cur.r[3],cur.r[4],(action===ST_IN&&k.kana?'כנה '+k.kana+(note?' · '+note:''):note)));
     }else{
       if(action===ST_OUT){skip.push(k.name+' לא רשום כמאופסן');continue}
-      ops.push({add:[TABS.reg,[k.serial,k.type||'','',k.name||'',k.platoon||'',ST_IN,note||'',stamp,ME||'']]});
-      ops.push(logOp(label,k.type||'נשק',k.serial,1,k.name,k.platoon,note));
+      ops.push({add:[TABS.reg,[k.serial,k.type||'',k.kana||'',k.name||'',k.platoon||'',ST_IN,note||'',stamp,ME||'']]});
+      ops.push(logOp(label,k.type||'נשק',k.serial,1,k.name,k.platoon,(k.kana?'כנה '+k.kana+(note?' · '+note:''):note)));
     }
     done.push(k.serial);
   }
@@ -268,15 +269,15 @@ function vHome(){
     list=regRows().filter(x=>x.r[5]===ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[1]})).concat(camRows().filter(x=>x.r[2]===ST_IN).map(x=>({serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[0]})));
   }else{
     const reg=regRows();
-    list=reg.filter(x=>x.r[5]!==ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[5]===ST_OUT?'הוצא':'אצל החייל'}));
-    list=list.concat(camRows().filter(x=>x.r[2]!==ST_IN).map(x=>({serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[2]===ST_OUT?'הוצא':'אצל החייל'})));
+    list=reg.filter(x=>x.r[5]!==ST_IN).map(x=>({kana:x.r[2],serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[5]===ST_OUT?'הוצא':'אצל החייל'}));
+    list=list.concat(camRows().filter(x=>x.r[2]!==ST_IN).map(x=>({cam:1,serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[2]===ST_OUT?'הוצא':'אצל החייל'})));
     const have=new Set(reg.map(x=>x.r[0]).concat(camRows().map(x=>x.r[1])));
     solRows().filter(x=>x.r[2]&&!have.has(x.r[2])).forEach(x=>list.push({serial:x.r[2],name:x.r[0],platoon:x.r[1],type:x.r[4],sub:'מהרשימה'}));
   }
   list=list.filter(x=>(!PL||x.platoon===PL)&&matches(Q,x.name,x.serial,x.type,x.platoon));
   return `<div class="row" style="margin-bottom:10px"><button class="chip" data-mode="">→ חזרה</button><b style="font-size:19px">${out?'הוצאת נשק':'אפסון נשק'}</b></div>
   <input class="search" id="q" placeholder="חיפוש לפי שם או מסת&quot;ב" value="${esc(Q)}" autocomplete="off">${chips()}
-  ${list.length?list.map(x=>`<div class="card item row" data-sel="${esc(x.serial)}"><div class="sel ${SEL.has(x.serial)?'on':''}">${SEL.has(x.serial)?'✓':''}</div><div class="grow"><b>${esc(x.name||'ללא שם')}</b><div class="mu">${esc(x.serial)}${x.type?' · '+esc(x.type):''}${x.platoon?' · מחלקה '+esc(x.platoon):''}</div></div>${out?'':`<span class="mu">${esc(x.sub)}</span>`}</div>`).join(''):`<div class="empty">${out?'אין נשקים מאופסנים שתואמים':'לא נמצא'}</div>`}
+  ${list.length?list.map(x=>`<div class="card item row" data-sel="${esc(x.serial)}"><div class="sel ${SEL.has(x.serial)?'on':''}">${SEL.has(x.serial)?'✓':''}</div><div class="grow"><b>${esc(x.name||'ללא שם')}</b><div class="mu">${esc(x.serial)}${x.type?' · '+esc(x.type):''}${x.platoon?' · מחלקה '+esc(x.platoon):''}</div></div>${out?'':(SEL.has(x.serial)&&!x.cam?`<input class="kn" data-k="${esc(x.serial)}" value="${esc(KANA[x.serial]!==undefined?KANA[x.serial]:(x.kana||''))}" placeholder="כנה *" inputmode="numeric" style="width:84px;flex:none">`:`<span class="mu">${esc(x.sub)}</span>`)}</div>`).join(''):`<div class="empty">${out?'אין נשקים מאופסנים שתואמים':'לא נמצא'}</div>`}
   ${out?'':`<button class="btn sec" data-addw="1" style="margin-top:6px">+ נשק שלא ברשימה</button>`}
   <div style="height:70px"></div>
   <div class="sticky" id="stk" style="display:${SEL.size?'':'none'}"><div class="card" style="margin:0 0 8px;padding:8px"><input id="note" placeholder="הערה (לא חובה)" value="${esc(NOTE)}"></div><button class="btn ${out?'red':''}" id="gox" style="${out?'background:#b4532a':''}">${out?'הוצא':'אפסן'} <span id="cnt">${SEL.size}</span></button></div>`;
@@ -365,7 +366,7 @@ function weaponForm(row){
   modal(`<h3>${row?'עריכת נשק':'נשק חדש'}</h3>
   <label>מסת"ב</label><input id="f0" value="${esc(r[0])}" inputmode="numeric" ${row?'readonly':''}>
   <label>סוג (תבור, M16 ...)</label><input id="f1" value="${esc(r[1])}">
-  <label>כנה</label><input id="f2" value="${esc(r[2])}">
+  <label>כנה (חובה באפסון)</label><input id="f2" inputmode="numeric" value="${esc(r[2])}">
   <label>שם חייל</label><input id="f3" value="${esc(r[3])}" list="sl">
   <datalist id="sl">${solRows().map(x=>`<option value="${esc(x.r[0])}">`).join('')}</datalist>
   <label>מחלקה</label><input id="f4" value="${esc(r[4])}" list="pl"><datalist id="pl">${pls.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
@@ -378,6 +379,7 @@ function weaponForm(row){
 async function saveWeapon(row){
   const v=[0,1,2,3,4,5,6].map(i=>val('f'+i));
   if(!v[0]){toast('חסר מסת"ב');return}
+  if(v[5]===ST_IN&&!v[2]){toast('חסר מספר כנה');return}
   const b=$('#svw');b.disabled=true;
   try{
     await ensure();
@@ -438,13 +440,14 @@ function qtyAddForm(){
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
+  if(e.target.closest('.kn'))return;
   const t=e.target.closest('button,[data-sel],[data-edw],[data-edc],[data-qi],[data-eds]');if(!t)return;
   const d=t.dataset;
   if(t.id==='go'){try{status('busy');await signIn('');await sync()}catch(er){status('off');toast('ההתחברות נכשלה')}return}
   if(t.id==='shb'){
     const base='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit';
     const G=SHEET_ID===DEFAULT_SHEET;
-    const tabs=[['טבלת שליטה',3000],['תצוגת מחלקות',2000],['נשקים',1261099477],['מעקב צלם',3001],['כמותי',1400153856],['חיילים',502884399],['יומן',1308346856]];
+    const tabs=[['טבלת שליטה מרכזת',3002],['טבלת שליטה',3000],['תכולת מערום כנה',3003],['ארון אופטיקה',3004],['תצוגת מחלקות',2000],['נשקים',1261099477],['מעקב צלם',3001],['כמותי',1400153856],['חיילים',502884399],['יומן',1308346856]];
     modal(`<h3>הגיליון</h3>${G?tabs.map(([n,g],i)=>`<a class="btn ${i?'sec':''}" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" href="${base}?gid=${g}" target="_blank" rel="noopener">${n}</a>`).join(''):`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${base}" target="_blank" rel="noopener">פתיחת הגיליון</a>`}`);return}
   if(t.id==='rf'){if(!hasTok()&&!DEMO){try{await signIn('')}catch(er){return}}await sync();toast('עודכן');return}
   if(t.id==='cfg'){modal(`<h3>הגדרות</h3><div class="mu">גיליון: ${esc(SHEET_ID)}</div><label>קישור או מזהה של גיליון אחר</label><input id="sh" placeholder="הדבק קישור"><div style="height:10px"></div><button class="btn" id="svsh">החלף גיליון</button><button class="btn sec" id="so" style="margin-top:8px">התנתקות</button>${DEMO?'':`<div class="mu" style="margin-top:10px">הנתונים נשמרים גם בזיכרון הטלפון לפתיחה מהירה.</div>`}`);return}
@@ -459,10 +462,11 @@ document.addEventListener('click',async e=>{
     const out=MODE==='out';NOTE=val('note');
     const reg=regRows();
     const cams=camRows();
-    const list=[...SEL].map(s=>{const r=reg.find(x=>x.r[0]===s);if(r)return {serial:s,name:r.r[3],platoon:r.r[4],type:r.r[1]};const c=cams.find(x=>x.r[1]===s);if(c)return {serial:s,name:c.r[4],platoon:c.r[5],type:c.r[0],kind:'c'};const so=solRows().find(x=>x.r[2]===s);return {serial:s,name:so?so.r[0]:'',platoon:so?so.r[1]:'',type:so?so.r[4]:''}});
+    const list=[...SEL].map(s=>{const r=reg.find(x=>x.r[0]===s);if(r)return {serial:s,name:r.r[3],platoon:r.r[4],type:r.r[1],kana:KANA[s]!==undefined?KANA[s]:r.r[2]};const c=cams.find(x=>x.r[1]===s);if(c)return {serial:s,name:c.r[4],platoon:c.r[5],type:c.r[0],kind:'c'};const so=solRows().find(x=>x.r[2]===s);return {serial:s,name:so?so.r[0]:'',platoon:so?so.r[1]:'',type:so?so.r[4]:'',kana:KANA[s]||''}});
+    if(!out){const miss=list.filter(x=>x.kind!=='c'&&!x.kana);if(miss.length){toast('חסר מספר כנה: '+(miss[0].name||miss[0].serial)+(miss.length>1?' ועוד '+(miss.length-1):''));return}}
     if(out&&!confirm('להוציא '+list.length+' פריטים?'))return;
     t.disabled=true;
-    try{const act=out?ST_OUT:ST_IN;const r1=await doWeapons(act,list.filter(x=>x.kind!=='c'),NOTE);const r2=await doCams(act,list.filter(x=>x.kind==='c'),NOTE);const res={done:r1.done+r2.done,skip:r1.skip.concat(r2.skip)};SEL.clear();NOTE='';render();toast((res.done?(out?'הוצאו ':'אופסנו ')+res.done:'לא בוצעה פעולה')+(res.skip.length?' · דולגו: '+res.skip.join(', '):''))}
+    try{const act=out?ST_OUT:ST_IN;const r1=await doWeapons(act,list.filter(x=>x.kind!=='c'),NOTE);const r2=await doCams(act,list.filter(x=>x.kind==='c'),NOTE);const res={done:r1.done+r2.done,skip:r1.skip.concat(r2.skip)};SEL.clear();NOTE='';KANA={};render();toast((res.done?(out?'הוצאו ':'אופסנו ')+res.done:'לא בוצעה פעולה')+(res.skip.length?' · דולגו: '+res.skip.join(', '):''))}
     catch(er){t.disabled=false;toast(er.message==='popup_closed'?'ההתחברות בוטלה':String(er.message).slice(0,100))}
     return}
   if(d.addc){camForm(0);return}
@@ -500,6 +504,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){Q=e.target.value;render()}
   if(e.target.id==='note')NOTE=e.target.value;
+  if(e.target.classList.contains('kn'))KANA[e.target.dataset.k]=e.target.value.trim();
 });
 render();
 if(DEMO){
