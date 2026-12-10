@@ -80,7 +80,7 @@ const SCOPE='https://www.googleapis.com/auth/spreadsheets openid email profile';
 const HINT=localStorage.getItem('armory.hint')||'ranmizrahi134@gmail.com';
 const KEY='armory';
 const DEMO=/[?&]demo=1/.test(location.search);
-const ST_IN='מאופסן',ST_OUT='הוצא';
+const ST_IN='מאופסן',ST_OUT='הוצא',ST_H='במוצב 105';
 let SHEET_ID=localStorage.getItem(KEY+'.sheet')||DEFAULT_SHEET;
 const TABS={reg:'נשקים',cam:'מעקב צלם',qty:'כמותי',sol:'חיילים',log:'יומן'};
 let D={reg:[],cam:[],qty:[],sol:[],log:[]};
@@ -247,14 +247,14 @@ function render(){
   if(keep){const q=$('#q');if(q){q.focus();try{q.setSelectionRange(keep[0],keep[0])}catch(e){}}}
   const stk=$('#stk');if(stk)stk.style.display=SEL.size?'':'none';
 }
-const tag=s=>s===ST_IN?'<span class="tag t-in">מאופסן</span>':s===ST_OUT?'<span class="tag t-out">הוצא</span>':'<span class="tag t-on">אצל החייל</span>';
+const tag=s=>s===ST_H?'<span class="tag t-un">במוצב 105</span>':s===ST_IN?'<span class="tag t-in">מאופסן</span>':s===ST_OUT?'<span class="tag t-out">הוצא</span>':'<span class="tag t-on">אצל החייל</span>';
 function summary(){
   const reg=regRows(),have=new Set(reg.map(x=>x.r[0])),extra=new Set();
   solRows().forEach(x=>{const s=x.r[2];if(s&&!have.has(s))extra.add(s)});
-  const w=reg.map(x=>x.r[5]).concat([...extra].map(()=>'')),c=camRows().map(x=>x.r[2]);
+  const w=reg.filter(x=>x.r[5]!==ST_H).map(x=>x.r[5]).concat([...extra].map(()=>'')),c=camRows().filter(x=>x.r[2]!==ST_H).map(x=>x.r[2]);const hn=reg.filter(x=>x.r[5]===ST_H).length+camRows().filter(x=>x.r[2]===ST_H).length;
   const blk=(t,l)=>{const i=l.filter(s=>s===ST_IN).length,o=l.filter(s=>s===ST_OUT).length,n=l.length-i-o;
     return `<h2>${t} <span class="mu">· סה"כ ${l.length}</span></h2><div class="sum"><div><b>${i}</b><span class="mu">מאופסנים</span></div><div><b>${o}</b><span class="mu">הוצאו</span></div><div><b>${n}</b><span class="mu">אצל החייל</span></div></div>`};
-  return blk('נשקים',w)+blk('צלם (כוונות ואמצעים)',c);
+  return blk('נשקים',w)+blk('צלם (כוונות ואמצעים)',c)+(hn?`<div class="mu" style="margin:10px 2px 0">במוצב 105 (לידיעה, לא נספר): ${hn}</div>`:'');
 }
 const ctag=s=>s===ST_IN?tag(s):s===ST_OUT?tag(s):(!s||s==='על הלוחם'||s==='אצל החייל')?tag(''):`<span class="tag t-un">${esc(s)}</span>`;
 function chips(){const p=plList();return `<div class="chips"><button class="chip ${PL===''?'on':''}" data-pl="">הכל</button>${p.map(x=>`<button class="chip ${PL===x?'on':''}" data-pl="${esc(x)}">${/^\d+$/.test(x)?'מחלקה '+esc(x):esc(x)}</button>`).join('')}</div>`}
@@ -269,8 +269,8 @@ function vHome(){
     list=regRows().filter(x=>x.r[5]===ST_IN).map(x=>({serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[1]})).concat(camRows().filter(x=>x.r[2]===ST_IN).map(x=>({serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[0]})));
   }else{
     const reg=regRows();
-    list=reg.filter(x=>x.r[5]!==ST_IN).map(x=>({kana:x.r[2],serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[5]===ST_OUT?'הוצא':'אצל החייל'}));
-    list=list.concat(camRows().filter(x=>x.r[2]!==ST_IN).map(x=>({cam:1,serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[2]===ST_OUT?'הוצא':'אצל החייל'})));
+    list=reg.filter(x=>x.r[5]!==ST_IN&&x.r[5]!==ST_H).map(x=>({kana:x.r[2],serial:x.r[0],name:x.r[3],platoon:x.r[4],type:x.r[1],sub:x.r[5]===ST_OUT?'הוצא':'אצל החייל'}));
+    list=list.concat(camRows().filter(x=>x.r[2]!==ST_IN&&x.r[2]!==ST_H).map(x=>({cam:1,serial:x.r[1],name:x.r[4],platoon:x.r[5],type:x.r[0],sub:x.r[2]===ST_OUT?'הוצא':'אצל החייל'})));
     const have=new Set(reg.map(x=>x.r[0]).concat(camRows().map(x=>x.r[1])));
     solRows().filter(x=>x.r[2]&&!have.has(x.r[2])).forEach(x=>list.push({serial:x.r[2],name:x.r[0],platoon:x.r[1],type:x.r[4],sub:'מהרשימה'}));
   }
@@ -286,7 +286,7 @@ function vReg(){
   let l=regRows().filter(x=>(!PL||x.r[4]===PL)&&(!FSTAT||x.r[5]===FSTAT)&&matches(Q,x.r[0],x.r[1],x.r[3],x.r[4],x.r[6]));
   l.sort((a,b)=>(a.r[3]||'').localeCompare(b.r[3]||'','he'));
   return summary()+`<input class="search" id="q" placeholder="חיפוש" value="${esc(Q)}" autocomplete="off">
-  <div class="chips"><button class="chip ${FSTAT===''?'on':''}" data-fs="">כל הסטטוסים</button><button class="chip ${FSTAT===ST_IN?'on':''}" data-fs="${ST_IN}">מאופסנים</button><button class="chip ${FSTAT===ST_OUT?'on':''}" data-fs="${ST_OUT}">הוצאו</button></div>${chips()}
+  <div class="chips"><button class="chip ${FSTAT===''?'on':''}" data-fs="">כל הסטטוסים</button><button class="chip ${FSTAT===ST_IN?'on':''}" data-fs="${ST_IN}">מאופסנים</button><button class="chip ${FSTAT===ST_OUT?'on':''}" data-fs="${ST_OUT}">הוצאו</button><button class="chip ${FSTAT===ST_H?'on':''}" data-fs="${ST_H}">במוצב 105</button></div>${chips()}
   ${l.map(x=>`<div class="card item row" data-edw="${x.row}"><div class="grow"><b>${esc(x.r[3]||'ללא שם')}</b><div class="mu">${esc(x.r[0])}${x.r[1]?' · '+esc(x.r[1]):''}${x.r[2]?' · כנה '+esc(x.r[2]):''}${x.r[4]?' · מחלקה '+esc(x.r[4]):''}</div>${x.r[6]?`<div class="mu">${esc(x.r[6])}</div>`:''}</div>${tag(x.r[5])}</div>`).join('')||'<div class="empty">אין נשקים</div>'}
   <button class="btn sec" data-addw="1">+ הוספת נשק</button>
   <button class="btn sec" id="cpreg" style="margin-top:8px">העתק רשימת מאופסנים</button>`;
@@ -294,14 +294,14 @@ function vReg(){
 function vCam(){
   let l=camRows().filter(x=>(!PL||x.r[5]===PL)&&(!FSTAT||x.r[2]===FSTAT)&&matches(Q,x.r[0],x.r[1],x.r[2],x.r[3],x.r[4],x.r[5]));
   return summary()+`<input class="search" id="q" placeholder="חיפוש בצלם" value="${esc(Q)}" autocomplete="off">
-  <div class="chips"><button class="chip ${FSTAT===''?'on':''}" data-fs="">כל הסטטוסים</button><button class="chip ${FSTAT===ST_IN?'on':''}" data-fs="${ST_IN}">מאופסנים</button><button class="chip ${FSTAT===ST_OUT?'on':''}" data-fs="${ST_OUT}">הוצאו</button></div>${chips()}
+  <div class="chips"><button class="chip ${FSTAT===''?'on':''}" data-fs="">כל הסטטוסים</button><button class="chip ${FSTAT===ST_IN?'on':''}" data-fs="${ST_IN}">מאופסנים</button><button class="chip ${FSTAT===ST_OUT?'on':''}" data-fs="${ST_OUT}">הוצאו</button><button class="chip ${FSTAT===ST_H?'on':''}" data-fs="${ST_H}">במוצב 105</button></div>${chips()}
   <div class="mu" style="margin:0 2px 8px">${l.length} פריטים</div>
   ${l.map(x=>`<div class="card item row" data-edc="${x.row}"><div class="grow"><b>${esc(x.r[0]||'ללא שם')}</b><div class="mu">${esc(x.r[1])}${x.r[4]?' · '+esc(x.r[4]):''}${x.r[5]?' · מחלקה '+esc(x.r[5]):''}</div>${x.r[3]?`<div class="mu">${esc(x.r[3])}</div>`:''}</div>${ctag(x.r[2])}</div>`).join('')||'<div class="empty">אין פריטים</div>'}
   <button class="btn sec" data-addc="1" style="margin-top:8px">+ פריט צלם חדש</button>`;
 }
 function camForm(row){
   const r=row?D.cam[row-1]:pad([],8);const loc=(r[2]==='על הלוחם'?'אצל החייל':r[2])||'אצל החייל';
-  const opts=[ST_IN,ST_OUT,'אצל החייל'];if(!opts.includes(loc))opts.push(loc);
+  const opts=[ST_IN,ST_OUT,'אצל החייל',ST_H];if(!opts.includes(loc))opts.push(loc);
   modal(`<h3>${row?'עריכת פריט צלם':'פריט צלם חדש'}</h3>
   <label>האמצעי (כוונת טריג'יקון, אקילה, עכבר, משקפת ...)</label><input id="c0" value="${esc(r[0])}">
   <label>מסת"ב</label><input id="c1" value="${esc(r[1])}" ${row?'readonly':''}>
@@ -370,7 +370,7 @@ function weaponForm(row){
   <label>שם חייל</label><input id="f3" value="${esc(r[3])}" list="sl">
   <datalist id="sl">${solRows().map(x=>`<option value="${esc(x.r[0])}">`).join('')}</datalist>
   <label>מחלקה</label><input id="f4" value="${esc(r[4])}" list="pl"><datalist id="pl">${pls.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
-  <label>סטטוס</label><select id="f5"><option value="${ST_IN}" ${r[5]!==ST_OUT?'selected':''}>מאופסן</option><option value="${ST_OUT}" ${r[5]===ST_OUT?'selected':''}>הוצא</option></select>
+  <label>סטטוס</label><select id="f5"><option value="${ST_IN}" ${r[5]!==ST_OUT&&r[5]!==ST_H?'selected':''}>מאופסן</option><option value="${ST_OUT}" ${r[5]===ST_OUT?'selected':''}>הוצא</option><option value="${ST_H}" ${r[5]===ST_H?'selected':''}>${ST_H}</option></select>
   <label>הערות</label><input id="f6" value="${esc(r[6])}">
   <div style="height:12px"></div><button class="btn" id="svw" data-row="${row||''}">שמירה</button>
   ${row?`<button class="btn sec" id="dlw" data-row="${row}" style="margin-top:8px">מחיקה מהרשימה</button>`:''}`);
